@@ -25,7 +25,7 @@ Book* createBookFromInput();
 
 int main() {
     std::cout << "=== Book Inventory Management System ===\n";
-    std::cout << "Using vector of Book pointers\n\n";
+    std::cout << "Using custom singly linked list of Book pointers\n\n";
 
     try {
         demonstrateInventory();

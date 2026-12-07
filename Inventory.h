@@ -2,13 +2,20 @@
 #define INVENTORY_H
 
 #include "Book.h"
-#include <vector>
 #include <string>
 #include <cstddef> // For size_t
 
 class Inventory {
 private:
-    std::vector<Book*> books; // Vector of Book pointers...
+    struct Node
+    {
+        Book* data;
+        Node* next;
+
+        Node(Book* bookPtr, Node* nextPtr = nullptr) : data(bookPtr), next(nextPtr) {}
+    };
+
+    Node* head;
     //  Replace with a node structure struct/class definition
     //  and a variable to reference the pointer to the head of your list
     //  Remeber when the head node pointer points to nullPtr, the list is empty

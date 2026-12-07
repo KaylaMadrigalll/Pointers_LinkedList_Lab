@@ -1,66 +1,112 @@
 #include "Inventory.h"
 #include <iostream>
-#include <algorithm>
 
 // Constructor
-Inventory::Inventory() {
+Inventory::Inventory() : head(nullptr) {
     // Vector is automatically initialized as empty
 }
 
 // Destructor - Important! Clean up dynamically allocated memory
 Inventory::~Inventory() {
     // Delete all Book objects to prevent memory leaks
-    for (Book* book : books) {
-        delete book;
+   Node* current = head;
+    while (current != nullptr)
+    {
+        Node* nextNode = current->next;
+        delete current->data;
+        delete current;
+        current = nextNode;
     }
-    books.clear();
+    head = nullptr;
 }
 
 // Add a book to the inventory (sorted by title alphabetically)
-void Inventory::addBook(Book* bookPtr) {
-    if (bookPtr == nullptr) {
-        std::cout << "Error: Cannot add null book pointer.\n";
-        return;
-    }
 
     // Find the correct position to insert (alphabetical order by title)
-    auto insertPos = std::upper_bound(books.begin(), books.end(), bookPtr,
-        [](const Book* a, const Book* b) {
-            return a->getTitle() < b->getTitle();
-        });
+    void Inventory::addBook(Book* bookPtr)
+    {
+        if (bookPtr == nullptr)
+        {
+            std::cout << "Error: Cannot add null boook pointer." << std::endl;
+            return;
+        }
+        Node* newNode = new Node(bookPtr);
 
-    books.insert(insertPos, bookPtr);
-    std::cout << "Book '" << bookPtr->getTitle() << "' added to inventory.\n";
-}
+        if (head == nullptr || bookPtr->getTitle() < head->data->getTitle())
+        {
+            newNode->next = head;
+            head = newNode;
+            std::cout << "Book ' " << bookPtr->getTitle() << " ' added to inventory." << std::endl;
+            return;
+        }
+        Node* current = head;
+        while (current->next != nullptr && current->next->data->getTitle() < bookPtr->getTitle())
+        {
+            current = current->next;
+        }
+        newNode->next = current->next;
+        current->next = newNode;
+        std::cout << "Book '" << bookPtr->getTitle() << "' added to inventory." << std::endl;
+    }
+
 
 // Display all books in the inventory
-void Inventory::displayAll() const {
-    if (books.empty()) {
-        std::cout << "No books in inventory.\n";
-        return;
-    }
 
-    std::cout << "\n=== INVENTORY CONTENTS ===\n";
-    std::cout << "Total books: " << books.size() << "\n\n";
     
-    for (size_t i = 0; i < books.size(); ++i) {
-        std::cout << "Book #" << (i + 1) << ":\n";
-        books[i]->displayInfo();
-    }
+    void Inventory::displayAll() const {
+        if (head == nullptr)
+        {
+            std::cout << "No books in inventory" << std::endl;
+            return;
+        }
+        std::cout << "     Inventory Content     " << std::endl;
+        std::cout << "Total books: " << getBookCount() << std::endl;
+
+        Node* current = head;
+        size_t index = 1;
+        while (current != nullptr)
+        {
+            std::cout << "Book #" << index++ << std::endl;
+            current->data->displayInfo();
+            current = current->next;
+        }
     std::cout << "\n";
 }
 
+
 // Remove a book by title
 void Inventory::removeBook(const std::string& title) {
-    auto it = std::find_if(books.begin(), books.end(),
-        [&title](const Book* book) {
-            return book->getTitle() == title;
-        });
+   if (head == nullptr)
+   {
+       std::cout << "Book '" << title << "' not found in inventory" << std::endl;
+       return;
+   }
+        if (head->data->getTitle() == title)
+        {
+            std::cout << "Removing book... \" " << head->data->getTitle() << " \" " << std::endl;
+            Node* target = head;
+            head = head->next;
+            delete target->data;
+            delete target;
+            return;
+        }
 
-    if (it != books.end()) {
-        std::cout << "Removing book: " << (*it)->getTitle() << "\n";
-        delete *it; // Free the memory
-        books.erase(it);
+        Node* current = head;
+        while (current->next != nullptr && current->next->data->getTitle() != title)
+        {
+            current = current->next;
+        }
+        if (current->next == nullptr) {
+            std::cout << "Book '" << title << "' not found in inventory." << std::endl;
+            return;
+        {
+            std::cout << "Removing book: " << current->next->data->getTitle() << std::endl;
+            Node* target = current->next;
+            current->next = target->next;
+            delete target->data;
+            delete target;
+        }
+
     } else {
         std::cout << "Book '" << title << "' not found in inventory.\n";
     }
@@ -68,20 +114,34 @@ void Inventory::removeBook(const std::string& title) {
 
 // Get the number of books
 size_t Inventory::getBookCount() const {
-    return books.size();
+    size_t count = 0;
+    Node* current = head;
+    while (current != nullptr) {
+        ++count;
+        current = current->next;
+    }
+    return count;
 }
+
+bool Inventory::isEmpty() const {
+    return head == nullptr;
+}
+
 
 // Search for a book by title
-Book* Inventory::findBook(const std::string& title) const {
-    auto it = std::find_if(books.begin(), books.end(),
-        [&title](const Book* book) {
-            return book->getTitle() == title;
-        });
-    
-    return (it != books.end()) ? *it : nullptr;
-}
+Book* Inventory::findBook(const std::string& title) const
+  {
+      Node* current = head;
+      while (current != nullptr)
+      {
+          if (current->data->getTitle() == title)
+          {
+              return current->data;
+          }
+          current = current->next;
+      }
+      return nullptr;
+  }
+
 
 // Check if inventory is empty
-bool Inventory::isEmpty() const {
-    return books.empty();
-}
